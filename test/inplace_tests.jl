@@ -31,6 +31,10 @@ end
 	@test same(makeCubicPP!(pp, 0:4, 1:5), makeCubicPP(0.0:4.0, 1.0:5.0))
 	@test_throws DimensionMismatch makeCubicPP!(pp, x, y)
 	@test_throws DimensionMismatch makeCubicPP!(pp, x[1:5], y)
+	for kind in (C2(), VanLeer())
+		@test_throws DimensionMismatch makeCubicPP(x[1:5], y, kind)
+		@test_throws DimensionMismatch makeCubicPP(x, y[1:5], kind)
+	end
 	@test_throws ArgumentError makeCubicPP!(PP(3, Float32, Float64, 6), x, y)
 
 	#very uneven knots, compared to high precision

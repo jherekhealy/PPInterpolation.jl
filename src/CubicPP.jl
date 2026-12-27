@@ -155,9 +155,6 @@ function makeCubicPP!(
 	left::BoundaryCondition = Natural(),
 	right::BoundaryCondition = Natural(),
 ) where {V, T, TX}
-	if !(length(pp) == length(x) == length(y))
-		throw(DimensionMismatch("pp, x and y must have the same length, got $(length(pp)), $(length(x)) and $(length(y))"))
-	end
 	W = coefficientType(T, TX, imposedType(left), imposedType(right), imposedType(kind))
 	if promote_type(V, W) !== V
 		throw(ArgumentError("the coefficients of pp are of type $V, which can not hold the ones of this spline, of type $W"))
@@ -186,6 +183,9 @@ function computePP(
 	rightValue::T,
 	kind::DerivativeKind,
 ) where {T}
+	if !(length(pp) == length(x) == length(y))
+		throw(DimensionMismatch("the spline, x and y must have the same length, got $(length(pp)), $(length(x)) and $(length(y))"))
+	end
 	copyto!(pp.x, x)
 	copyto!(pp.a, y)
 	n = length(pp.x)
