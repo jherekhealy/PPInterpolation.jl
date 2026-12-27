@@ -1,7 +1,7 @@
 name = "PPInterpolation"
 uuid = "0bf8acf5-7f56-4370-abee-dfc0c3b7d49e"
 authors = ["Jherek Healy <jherekhealy@protonmail.com>"]
-version = "0.8.0"
+version = "0.9.0"
 
 [deps]
 LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"

@@ -286,3 +286,5 @@ end
 
 include("conversion_tests.jl")
 include("design_tests.jl")
+include("bicubic_tests.jl")
+include("inplace_tests.jl")

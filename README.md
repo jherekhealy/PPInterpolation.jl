@@ -29,7 +29,7 @@ At the time this package was created (and still today), there are surprisingly f
 
 * [Interpolations.jl](https://github.com/JuliaMath/Interpolations.jl) does not support C2 cubic splines with knots specified by a vector  (gridded in their terminology). 
 * [DataInterpolations.jl](https://github.com/PumasAI/DataInterpolations.jl) does not support specifying endpoints conditions. 
-* [Dierckx.jl](https://github.com/kbarbary/Dierckx.jl) is somewhat slow and supports only the standard C2 spline. It offers other features however, such as 2D splines.
+* [Dierckx.jl](https://github.com/kbarbary/Dierckx.jl) is somewhat slow and supports only the standard C2 spline. It offers other features however, such as smoothing and 2D splines on scattered data.
 
 This package support various boundary conditions (natural, not-a-knot, specific first or second derivatives), and not only C2 cubic splines but also C1 splines, monotonocity preserving splines. The flexible API allows to evaluate faster if we know the vector to evaluate is sorted.
 
@@ -112,8 +112,36 @@ The extrapolation of an existing spline is changed with `PP(spline, extrapolatio
 
 ![Extrapolation of a cubic spline](docs/img/extrapolation.png)
 
+### Reusing a spline
+When many splines with the same number of knots are built in a loop, `makeCubicPP!` overwrites an existing one without allocating any memory. The schemes and boundary conditions are the same as for `makeCubicPP`:
+
+```julia
+spline = makeCubicPP(x, f, C2())
+makeCubicPP!(spline, x, 2 .* f, C2(), left = NotAKnot(), right = NotAKnot())
+```
+
 ### Derivatives and integrals
 The first, second and third derivatives of a spline are evaluated with `evaluateDerivative(spline, z)`, `evaluateSecondDerivative(spline, z)` and `evaluateThirdDerivative(spline, z)`, consistently with the extrapolation. The integral of the spline between `z1` and `z2` (within the knots) is `evaluateIntegral(spline, z1, z2)`.
+
+### Bicubic spline interpolation
+`makeBicubicPP` interpolates values given on a rectangular grid, `f[i,j]` being the value at `(x[i], y[j])`:
+
+```julia
+using PPInterpolation
+
+x = [0.0, 0.5, 1.2, 2.0, 3.0]
+y = [0.0, 0.3, 1.0, 1.5]
+f = [sin(xi) * exp(-yj) for xi in x, yj in y]
+spline = makeBicubicPP(x, y, f, C2(), left = NotAKnot(), right = NotAKnot())
+spline(0.8, 0.6)
+spline.(0:0.1:3, (0:0.1:1.5)') # a matrix of values
+evaluateDerivative(spline, 0.8, 0.6, 1, 0) # first derivative in x
+evaluateDerivative(spline, 0.8, 0.6, 1, 1) # cross derivative
+```
+
+The schemes, boundary conditions and extrapolations are the same as for `makeCubicPP`, except `Hermite`. Each may be a tuple in order to use a different one along `x` and `y`,
+for example `left = (NotAKnot(), Natural())`. With `C2()`, the result is the tensor product cubic spline.
+The schemes preserving monotonicity do so along the grid lines, but not necessarily inside the cells.
 
 ### Quadratic Lagrange interpolation
 Quadratic Lagrange interpolation has fast evaluation API with mutable variable:

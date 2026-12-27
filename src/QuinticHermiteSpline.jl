@@ -7,7 +7,7 @@ function computeDEF(
     f1::AbstractVector{T},
     f2::AbstractVector{T},
     S::AbstractVector{T},
-    dx::AbstractVector{T}
+    dx::AbstractVector
 ) where {T}
     for i = 1:length(f1)-1
         c[i, 1] = f2[i] / 2
@@ -54,7 +54,9 @@ end
 C3 quintic spline interpolating the values `y` and first derivatives `y1` at the knots `x`.
 The second derivatives at the end-points are `y2left` and `y2right` when given, otherwise equal to the second derivatives at the next knots.
 """
-function makeHermiteQuinticPP(x::AbstractVector{TX}, y::AbstractVector{T}, y1::AbstractVector{T}, y2left::T, y2right::T; extrapolation::PPExtrapolation = LinearAutoExtrapolation()) where {T,TX}
+function makeHermiteQuinticPP(x::AbstractVector{TX}, y::AbstractVector{T}, y1::AbstractVector{T1}, y2left::Real, y2right::Real; extrapolation::PPExtrapolation = LinearAutoExtrapolation()) where {T,T1,TX}
+    V = coefficientType(T, T1, TX, typeof(y2left), typeof(y2right))
+    y, y1 = convertValues(V, y), convertValues(V, y1)
     dx, s, rhs, dl, d, du = quinticSystem(x, y, y1)
     n = length(y)
     rhs[1] = y2left
@@ -64,7 +66,9 @@ function makeHermiteQuinticPP(x::AbstractVector{TX}, y::AbstractVector{T}, y1::A
     return makeQuinticPP(x, y, y1, dx, s, rhs, dl, d, du, extrapolation)
 end
 
-function makeHermiteQuinticPP(x::AbstractVector{TX}, y::AbstractVector{T}, y1::AbstractVector{T}; extrapolation::PPExtrapolation = LinearAutoExtrapolation()) where {T,TX}
+function makeHermiteQuinticPP(x::AbstractVector{TX}, y::AbstractVector{T}, y1::AbstractVector{T1}; extrapolation::PPExtrapolation = LinearAutoExtrapolation()) where {T,T1,TX}
+    V = coefficientType(T, T1, TX)
+    y, y1 = convertValues(V, y), convertValues(V, y1)
     dx, s, rhs, dl, d, du = quinticSystem(x, y, y1)
     n = length(y)
     d[1] = one(TX)
